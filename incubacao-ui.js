@@ -39,7 +39,7 @@ const QVIncubacao=(()=>{
       panel.hidden=!active;panel.style.display=active?'block':'none';
       if(start!==dt){for(const f of [start,dField,link])f.disabled=!active;start.required=active;}
       custom.disabled=!active;fields.forEach(f=>{f.disabled=!active||!custom.checked;f.required=active&&custom.checked});
-      panel.querySelector('.qv-inline').style.display=active&&custom.checked?'grid':'none';
+      panel.querySelector('.qv-inline').hidden=!(active&&custom.checked);panel.querySelector('.qv-inline').style.display=active&&custom.checked?'grid':'none';
       if(!active)return;
       if(resetDuration||!dField.value){const p=Q.profile({...data,Dias:''});dField.value=p?.duration||'';}
       if(start!==dt)dField.required=true;

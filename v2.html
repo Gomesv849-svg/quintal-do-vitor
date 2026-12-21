@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="./ovos.css?v=1">
 <script src="./ovos.js?v=2"></script>
 <script src="./calendario-incubacao.js?v=1"></script>
-<script src="./incubacao-ui.js?v=1"></script>
+<script src="./incubacao-ui.js?v=2"></script>
 <script src="./push-ui.js?v=1"></script>
 <header><small style="color:#eee">QUINTAL DO VITOR • GESTÃO ANIMAL 2.0</small><h1><img src="./quintal-icon.svg" style="width:42px;height:42px;vertical-align:middle;margin-right:10px" alt="">Quintal do Vitor</h1></header><main id="app"></main><script>
 const app=document.querySelector('#app');let db,rows=[],mod=location.hash==='#ovoscopia'?'Ovoscopia':['#ovos','#chocadeira'].includes(location.hash)?'Ovos':'Painel',editing=null;let animalSpecies=null,animalForm=false,animalDetail=null;
