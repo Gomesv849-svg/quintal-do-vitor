@@ -11,7 +11,7 @@ const QuintalOvos = (() => {
     ['Quebrado', 'Quebrado', 'M5 11c1-4 4-9 7-9s6 5 7 9l-4-2-3 3-3-3z M5 15l4-2 3 3 3-3 4 2a7 7 0 0 1-14 0Z']
   ];
   const campos = [destino, marca, 'Quantidade#', 'Data', 'Espécie', 'Raça', 'Origem'];
-  const especies = ['Galinha', 'Faisão', 'Codorna', 'Pato', 'Ganso', 'Pavão', 'Peru', 'Angola', 'Outra'];
+  const especies = ['Galinha', 'Faisão', 'Codorna', 'Pato', 'Pato-mudo', 'Ganso', 'Pavão', 'Peru', 'Angola', 'Outra'];
   const normalizar = v => v === 'Deixado no ninho' ? natural : v === 'Chocadeira' ? maquina : v;
   const quantidade = d => Number(d.Quantidade || 1);
   const dataLocal = data => new Date(data).toLocaleDateString('sv-SE');
@@ -132,3 +132,4 @@ const QuintalOvos = (() => {
   }
   return { campos, destinos: opcoes.map(([v]) => v), prepararLote, salvarMarca, renderizar };
 })();
+
