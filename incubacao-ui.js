@@ -16,6 +16,11 @@ const QVIncubacao=(()=>{
 
   .qv-closed-history{border-top:1px solid #d6e0d0;margin-top:14px;padding-top:14px}.qv-closed-history summary{font-weight:650;cursor:pointer;padding:8px 0}.qv-outcome{padding:12px;border:1px solid #cbdac7;background:white;border-radius:12px;margin-top:12px}
   .qv-outcome h4{margin:0 0 8px;font-size:1rem}.qv-outcome-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.qv-outcome-grid div{background:#f0f5ee;border-radius:9px;padding:9px;min-width:0}.qv-outcome-grid strong{display:block;font-size:1.2rem;color:#294b37}.qv-outcome-grid small{font-size:.8rem}.qv-outcome-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.qv-outcome-actions button{margin:0;flex:1;min-height:44px;font-size:.9rem}.qv-outcome-form label{display:block;font-weight:550}.qv-outcome-form input{margin-bottom:9px}.qv-outcome-form .qv-outcome-grid label{font-size:.85rem}.qv-outcome-form .qv-outcome-grid input{margin:5px 0 0}.qv-outcome-form .qv-outcome-grid{margin-bottom:12px}.qv-outcome-form [aria-live]{padding:9px;background:#e3ecdf;border-radius:8px;font-size:.9rem}
+
+  .qv-overview{padding:16px;margin:0 0 14px;background:#fff;border:1px solid #d6e0d0;border-radius:18px;color:#294b37;box-shadow:0 3px 12px #294b370a}
+  .qv-overview-title{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-bottom:14px}.qv-overview-title h2{font-size:1.25rem;line-height:1.2;margin:0}.qv-overview-title>span{font-size:.8rem;color:#65776a}
+  .qv-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.qv-overview-stat{min-width:0;display:flex;flex-direction:column;gap:4px;background:#f1f5ef;border:1px solid #e2e9df;border-radius:13px;padding:12px}.qv-overview-stat>span{font-weight:650;font-size:.86rem;line-height:1.3}.qv-overview-stat strong{font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.qv-overview-stat small{font-size:.76rem;color:#536c59;line-height:1.35}.qv-overview-active{background:#e3ebd9;border-color:#c9d9bf}.qv-overview-death{background:#f7eeeb;border-color:#eddad4;color:#914b3e}.qv-overview-death small{color:#79574e}
+  .qv-overview-detail{margin-top:14px;border-top:1px solid #e2e9df}.qv-overview-detail>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #edf0ea;font-size:.88rem}.qv-overview-detail b{font-variant-numeric:tabular-nums}.qv-overview-note{font-size:.8rem;line-height:1.45;color:#65776a;margin:12px 0 0}
   `;
   function setup(){if(!document.getElementById('qv-inc-css')){const s=document.createElement('style');s.id='qv-inc-css';s.textContent=css;document.head.append(s);}}
   function prepare(form, row, kind, rows){
@@ -73,6 +78,49 @@ const QVIncubacao=(()=>{
   const outcomeFields=[['vivos','Nascidos vivos (sobreviventes)'],['pos','Morreram após nascer'],['embriao','Morreram dentro do ovo'],['inferteis','Ovos inférteis'],['perdas','Ovos quebrados ou descartados'],['desconhecidos','Resultado desconhecido']];
   const amount=d=>Math.max(0,Math.floor(Number(d.Quantidade)||0));
   const counted=o=>outcomeFields.reduce((n,[k])=>n+(Number(o?.[k])||0),0);
+
+  // Only count canonical incubation sources. Linked egg records are already represented by their lot.
+  function overviewStats(rows){
+    const sources=Q.sources(rows);
+    const result={total:0,incubating:0,born:0,alive:0,post:0,embryo:0,legacyDead:0,infertile:0,discarded:0,unknown:0,pendingClosed:0,active:0,closed:0,legacyLots:0,withResult:0};
+    const n=v=>Number.isSafeInteger(Number(v))&&Number(v)>0?Number(v):0;
+    const births=rows.filter(r=>r.modulo==='Nascimento');
+    for(const row of sources){
+      const d=row.dados||{},total=n(d.Quantidade);let o=d.qvResultado;
+      let legacyDead=0;
+      // Prefer the newer outcome snapshot; use old Nascimento entries only for uniquely identified lots without a snapshot.
+      if(!o&&row.modulo==='Incubação'&&d.Código&&sources.filter(x=>x.modulo==='Incubação'&&String(x.dados?.Código)===String(d.Código)).length===1){
+        const hist=births.filter(x=>String(x.dados?.Lote??'')===String(d.Código));
+        if(hist.length){o={vivos:hist.reduce((a,x)=>a+n(x.dados?.Vivos),0)};legacyDead=hist.reduce((a,x)=>a+n(x.dados?.['Sem vida']),0);result.legacyLots++;}
+      }
+      const alive=n(o?.vivos),post=n(o?.pos),embryo=n(o?.embriao),infertile=n(o?.inferteis),discarded=n(o?.perdas),unknown=n(o?.desconhecidos);
+      const classified=alive+post+embryo+legacyDead+infertile+discarded+unknown;
+      result.total+=total;result.alive+=alive;result.born+=alive+post;result.post+=post;result.embryo+=embryo;result.legacyDead+=legacyDead;result.infertile+=infertile;result.discarded+=discarded;result.unknown+=unknown;
+      if(o)result.withResult++;
+      const remaining=Math.max(0,total-classified);
+      if(d.qvEncerrada){result.closed++;result.pendingClosed+=remaining;}else{result.active++;result.incubating+=remaining;}
+    }
+    result.deaths=result.post+result.embryo+result.legacyDead;
+    return result;
+  }
+  function renderOverview(c,rows){
+    setup();
+    const existing=c.querySelector('.qv-overview');if(existing)existing.remove();
+    const a=overviewStats(rows),p=document.createElement('section');p.className='qv-overview';p.setAttribute('aria-label','Visão geral da incubação');
+    const num=x=>x.toLocaleString('pt-BR'),metric=(label,value,sub,cls='')=>'<div class="qv-overview-stat '+cls+'"><span>'+label+'</span><strong>'+num(value)+'</strong><small>'+sub+'</small></div>';
+    p.innerHTML='<div class="qv-overview-title"><h2>Visão geral da incubação</h2><span>Todos os lotes</span></div><div class="qv-overview-grid">'+
+      metric('Em incubação',a.incubating,a.active+' lote(s) em andamento','qv-overview-active')+
+      metric('Nasceram',a.born,'Total de eclosões registradas')+
+      metric('Mortes registradas',a.deaths,'No ovo e após nascer','qv-overview-death')+
+      metric('Ovos incubados',a.total,'Total histórico')+
+      '</div><div class="qv-overview-detail"><div><span>Sobreviventes registrados</span><b>'+num(a.alive)+'</b></div><div><span>Morreram após nascer</span><b>'+num(a.post)+'</b></div><div><span>Morreram dentro do ovo</span><b>'+num(a.embryo)+'</b></div>'+
+      (a.legacyDead?'<div><span>Sem vida (histórico)</span><b>'+num(a.legacyDead)+'</b></div>':'')+
+      (a.infertile?'<div><span>Inférteis</span><b>'+num(a.infertile)+'</b></div>':'')+
+      (a.discarded?'<div><span>Quebrados ou descartados</span><b>'+num(a.discarded)+'</b></div>':'')+
+      ((a.unknown+a.pendingClosed)?'<div><span>Sem desfecho conhecido</span><b>'+num(a.unknown+a.pendingClosed)+'</b></div>':'')+
+      '</div><p class="qv-overview-note">'+(a.withResult?'Os totais refletem os resultados registrados; ovos em lotes abertos ainda sem desfecho aparecem em incubação.':'Registre os resultados dos lotes para atualizar nascimentos e mortes.')+(a.legacyLots?' Registros antigos de nascimento entram quando não existe resultado novo para o mesmo lote; a sobrevivência atual não é confirmada nesses registros.':'')+'</p>';
+    c.prepend(p);
+  }
   function outcomeCard(row){
     const d=row.dados||{},o=d.qvResultado,total=amount(d);
     return '<div class="qv-outcome"><h4>'+(d.qvEncerrada?'Incubação encerrada':'Resultado da incubação')+'</h4>'+
@@ -140,6 +188,6 @@ const QVIncubacao=(()=>{
       });
     });
   }
-  function renderList(c,rows,db,reload){setup();const all=Q.sources(rows),active=all.filter(r=>!r.dados.qvEncerrada),closed=all.filter(r=>r.dados.qvEncerrada);const p=document.createElement('section');p.className='qv-cal-list';p.innerHTML='<h2>Incubação e ovoscopia</h2>'+active.map(r=>card(r)).join('')+(!active.length?'<p>Nenhuma incubação em andamento.</p>':'')+(closed.length?'<details class="qv-closed-history"><summary>Incubações encerradas ('+closed.length+')</summary>'+closed.map(r=>card(r)).join('')+'</details>':'');c.prepend(p);bind(p,rows,db,reload);}
-  return {prepare,clean,card,bind,renderList,fmt};
+  function renderList(c,rows,db,reload){setup();const all=Q.sources(rows),active=all.filter(r=>!r.dados.qvEncerrada),closed=all.filter(r=>r.dados.qvEncerrada);const p=document.createElement('section');p.className='qv-cal-list';p.innerHTML='<h2>Incubação e ovoscopia</h2>'+active.map(r=>card(r)).join('')+(!active.length?'<p>Nenhuma incubação em andamento.</p>':'')+(closed.length?'<details class="qv-closed-history"><summary>Incubações encerradas ('+closed.length+')</summary>'+closed.map(r=>card(r)).join('')+'</details>':'');c.prepend(p);bind(p,rows,db,reload);renderOverview(c,rows);}
+  return {prepare,clean,card,bind,renderList,renderOverview,overviewStats,fmt};
 })();
