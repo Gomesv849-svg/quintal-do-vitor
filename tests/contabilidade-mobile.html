@@ -1,0 +1,13 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Contabilidade - teste móvel</title><style>body{font:14px system-ui;margin:12px;background:#f5f7f3}#frames{display:flex;gap:12px;flex-wrap:wrap}iframe{height:820px;border:1px solid #bbcabd;border-radius:12px;display:block}header{font-weight:700;margin:8px 0}</style><h1>Contabilidade · celular</h1><p>Dados fictícios. Teste sem gravação real.</p><div id="frames"></div><script>
+for(const width of [320,375,390,430]){
+ const box=document.createElement('div'),status=document.createElement('header'),frame=document.createElement('iframe');frame.width=width;frame.src='preview-acabamento.html?accounting=1';status.textContent=width+' px · executando';box.append(status,frame);document.querySelector('#frames').append(box);
+ frame.onload=()=>{try{const d=frame.contentDocument,w=frame.contentWindow;w.go('Contabilidade');if(!d.querySelector('.ac-screen'))throw Error('módulo ausente');
+ d.querySelector('[data-ac=new]').click();let form=d.querySelector('.ac-dialog form');if(!form)throw Error('formulário de lançamento não abriu');
+ const set=(f,k,v)=>f.elements.namedItem(k).value=v;set(form,'type','compra');set(form,'description','Compra de teste');set(form,'group','Galinha');set(form,'qty','2');set(form,'book','60');set(form,'cash','60');form.requestSubmit();if(d.querySelector('dialog[open]'))throw Error('movimentação não entrou no rascunho');
+ d.querySelector('[data-group]').click();form=d.querySelector('.ac-dialog form');set(form,'openingQty','0');set(form,'openingValue','0');set(form,'actual','2');set(form,'unit','40');set(form,'selling','5');set(form,'source','Cotação fictícia');form.requestSubmit();if(d.querySelector('dialog[open]'))throw Error('avaliação não registrada');
+ d.querySelector('[data-ac=other]').click();form=d.querySelector('.ac-dialog form');set(form,'name','Chocadeira teste');set(form,'add','500');set(form,'expense','10');set(form,'evidence','NF fictícia');form.requestSubmit();if(d.querySelector('dialog[open]'))throw Error('bem não registrado');
+ if(!d.body.innerText.includes('70,00')||!d.body.innerText.includes('490,00'))throw Error('saldos incompatíveis');
+ if(d.documentElement.scrollWidth>width+1)throw Error('overflow horizontal');status.textContent=width+' px · OK: movimentos, conciliação, bens e valores';status.style.color='#2b6147';w.scrollTo(0,0);
+ }catch(e){status.textContent=width+' px · FALHOU: '+e.message;status.style.color='darkred'}};
+}
+</script></html>

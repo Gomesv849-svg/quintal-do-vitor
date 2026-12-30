@@ -1,0 +1,29 @@
+/* Dedicated accounting area; same approved Quintal identity. */
+body.qv-polished .ac-screen{color:var(--q-ink)}
+.ac-title,.ac-head,.ac-line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.ac-title{margin:0 0 15px}.ac-title h2{font-size:29px;margin:0;letter-spacing:-1px}.ac-title p{margin:4px 0 0;color:var(--q-muted);font-size:13px}
+.ac-badge{background:var(--q-soft);color:var(--q-green);border-radius:999px;font-size:11px;padding:6px 10px;white-space:nowrap;font-weight:700}
+.ac-period{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:13px}
+.ac-period label{min-width:0}.ac-period input{width:100%;min-width:0;margin:4px 0 0}
+body.qv-polished .ac-hero{background:linear-gradient(125deg,#163f2c,#275d42)!important;color:white!important;padding:20px;border:0;border-radius:23px;box-shadow:0 9px 24px #204a321c}
+.ac-hero>small,.ac-hero>span,.ac-hero-grid small{display:block;color:#dce8dc;font-size:12px}.ac-hero>strong{display:block;font-size:34px;letter-spacing:-1.4px;color:#fff;line-height:1.25;overflow-wrap:anywhere;margin:6px 0}
+.ac-hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid #ffffff30;margin-top:17px;padding-top:14px}.ac-hero-grid b{color:#fff;display:block;margin:5px 0 0;font-size:18px;overflow-wrap:anywhere}
+body.qv-polished .ac-panel{padding:16px;border-radius:20px;background:var(--q-white);margin:12px 0;box-shadow:var(--q-shadow);border:1px solid var(--q-line)}
+.ac-panel h3{font-size:17px;margin:0;color:var(--q-ink)}.ac-note{font-size:12px;line-height:1.5;color:var(--q-muted);margin:9px 0}
+.ac-screen label{display:block;color:var(--q-ink);font-size:12px;font-weight:650;margin:10px 0;min-width:0}
+.ac-screen :is(input,textarea,select){box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:5px 0 0;font-size:16px}
+body.qv-polished .ac-screen button{min-height:44px;border-radius:12px;font-size:12px;font-weight:700;margin:0;padding:10px 12px;white-space:normal;box-shadow:none}
+body.qv-polished .ac-screen button.ac-secondary{background:var(--q-soft)!important;color:var(--q-green)!important;border:1px solid var(--q-line)}
+body.qv-polished .ac-screen button.ac-primary{background:#2b6147;color:white}
+.ac-actions{display:flex;gap:8px;margin:10px 0 0}.ac-actions>button{flex:1;min-width:0}
+.ac-source{padding:12px 0;border-top:1px solid var(--q-line)}.ac-source:first-of-type{margin-top:8px}
+.ac-line>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.ac-line>span:last-child{text-align:right}.ac-line b{font-size:13px;display:block}.ac-line strong{font-size:14px;overflow-wrap:anywhere}.ac-line small,.ac-group small{display:block;font-size:11px;color:var(--q-muted);margin-top:3px}
+body.qv-polished .ac-group{background:var(--q-bg)!important;box-shadow:none;border:1px solid var(--q-line);padding:12px;border-radius:15px;margin:10px 0}.ac-group .ac-head strong{color:var(--q-green);font-size:14px}
+.ac-qty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 6px}.ac-qty>span{color:var(--q-muted);font-size:10px}.ac-qty b{display:block;font-size:17px;color:var(--q-ink);margin-top:3px}
+.ac-panel details{border:1px solid var(--q-line);border-radius:12px;padding:10px;margin:9px 0;color:var(--q-ink);font-size:12px}.ac-panel details .ac-line{padding:8px 0;border-bottom:1px solid var(--q-line)}
+.ac-checks{padding-left:19px;font-size:12px;line-height:1.5;color:var(--q-muted)}
+.ac-dialog:not([open]){display:none}
+body.qv-polished .ac-dialog[open]{position:fixed;inset:auto 0 0;width:min(100%,540px);max-width:100%;max-height:90dvh;margin:0 auto;overflow:auto;padding:20px 17px calc(20px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--q-white);border:1px solid var(--q-line);color:var(--q-ink);box-sizing:border-box}
+.ac-dialog::backdrop{background:#112e2280;backdrop-filter:blur(3px)}.ac-dialog h3{font-size:22px;margin:0}.ac-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+@media(min-width:700px){body.qv-polished .ac-dialog[open]{inset:0;margin:auto;border-radius:24px}}
+@media(max-width:360px){.ac-title h2{font-size:25px}.ac-hero>strong{font-size:28px}.ac-grid{grid-template-columns:1fr}.ac-period{grid-template-columns:1fr}.ac-actions{flex-wrap:wrap}.ac-actions>button{flex-basis:45%}}
