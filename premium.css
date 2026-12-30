@@ -1,0 +1,94 @@
+/* Quintal — mobile-first editorial style, without changing records or workflows. */
+:root{--q-bg:#f4f2ed;--q-white:#fffefa;--q-ink:#24332a;--q-muted:#666f65;--q-line:#e5e2d9;--q-green:#285b40;--q-dark:#18442f;--q-soft:#e8eee4;--q-gold:#ba955a;--q-round:24px;--q-shadow:0 6px 24px rgba(34,51,41,.045)}
+:root[data-theme=dark]{--q-bg:#101a15;--q-white:#1d2b23;--q-ink:#f4f2ea;--q-muted:#b7c3b8;--q-line:#36463b;--q-green:#99cea8;--q-dark:#9bd3ad;--q-soft:#2a4033;--q-shadow:0 6px 24px #0002}
+.qv-modern header.modern-header{background:var(--q-bg);border-bottom:1px solid transparent;padding-top:12px}
+.qv-modern .modern-brand img{border-radius:14px}
+.modern-brand h1{font-weight:730;letter-spacing:-.45px}
+.qv-modern #quickAdd{border-radius:30px;padding:10px 14px;min-height:42px;font-weight:670}
+.qv-modern .account-menu summary{background:#eae2d1;border-color:#e5d9c3;color:#705a37}
+.qv-modern .dashboard-greeting{margin:5px 0 19px;align-items:flex-end}
+.dashboard-greeting p{font-size:12px;font-weight:560;letter-spacing:.1px;color:var(--q-muted);margin:0 0 6px;text-transform:none}
+.qv-modern .dashboard-greeting h2{font:500 38px/1.05 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-2px;margin:0;color:var(--q-ink)}
+.dashboard-greeting h2>span{color:var(--q-gold)}
+.qv-modern .dash-alert-btn{border-radius:50%;background:var(--q-white);border:1px solid var(--q-line);box-shadow:none}
+.qv-modern .today-card{background-image:linear-gradient(90deg,#163a28f5 0%,#19422de8 35%,#1c472e90 67%,#122c2340 100%),url('./assets/quintal-hero.jpg');background-position:center,75% 56%;min-height:172px;border-radius:26px;padding:21px 20px;box-shadow:0 12px 26px #1b44301c}
+.today-copy{max-width:calc(100% - 76px)}
+.today-copy .today-label{font-size:12px;letter-spacing:.2px;font-weight:560}
+.today-copy>strong{font-size:23px;font-weight:740;letter-spacing:-.7px;line-height:1.15}
+.today-action{margin-top:5px;font-weight:620}
+.today-ring{background:conic-gradient(#e7c78f var(--completion),#ffffff53 0);box-shadow:0 0 0 1px #fff2}
+.today-ring>div{background:#244c36;box-shadow:none}
+.modern-section-head h3{font-size:18px;letter-spacing:-.45px;font-weight:710}
+.qv-modern .modern-dashboard .modern-section-head{margin:24px 0 11px}
+.qv-modern .modern-dashboard .modern-panel .modern-section-head{margin:0 0 14px}
+/* The four operational numbers read as a single overview, not four identical reports. */
+.qv-modern .modern-metrics{gap:0;background:var(--q-white);border:1px solid var(--q-line);border-radius:24px;overflow:hidden;padding:0 4px;box-shadow:var(--q-shadow)}
+.qv-modern .modern-metrics .modern-metric{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-content:center;justify-content:stretch;background:transparent;box-shadow:none;border:0;border-radius:0;padding:15px 11px;min-height:95px}
+.qv-modern .modern-metrics .modern-metric:nth-child(odd){border-right:1px solid var(--q-line)}
+.qv-modern .modern-metrics .modern-metric:nth-child(-n+2){border-bottom:1px solid var(--q-line)}
+.modern-metrics .metric-top{grid-column:1;grid-row:1 / 3;align-self:center}
+.modern-metrics .metric-top>svg{display:none}
+.modern-metrics .metric-icon{border-radius:50%;width:38px;height:38px}
+.modern-metrics .modern-metric strong{grid-column:2;grid-row:1;font-size:29px;font-weight:730;letter-spacing:-1.1px;line-height:1}
+.qv-modern .modern-metrics .modern-metric>span:last-child{grid-column:2;grid-row:2;font-size:11px;font-weight:570;line-height:1.25;color:var(--q-muted)}
+/* Quick actions resemble native app controls rather than navigation tiles. */
+.qv-modern .modern-shortcuts{gap:5px}
+.qv-modern .modern-shortcut{background:transparent;border:0;box-shadow:none;min-height:82px;justify-content:flex-start;flex-direction:column;gap:8px;padding:0}
+.shortcut-icon{border-radius:50%;width:54px;height:54px;border:0;background:#e4ebe0;box-shadow:none;color:#2c6844}
+.modern-shortcut:nth-child(2) .shortcut-icon{background:#f1e8d5;color:#926b30}
+.modern-shortcut:nth-child(3) .shortcut-icon{background:#deebe5;color:#3f7766}
+.modern-shortcut:nth-child(4) .shortcut-icon{background:#ede4d7;color:#88663d}
+.modern-shortcut>span:last-child{font-size:11px;font-weight:650;text-align:center;color:var(--q-ink)}
+.qv-modern .modern-panel{border:1px solid var(--q-line);background:var(--q-white);border-radius:24px;padding:19px;box-shadow:none}
+.qv-modern .modern-dashboard-columns{gap:13px;margin-top:20px}
+.qv-modern .modern-lot{border-color:var(--q-line)}
+.qv-modern .modern-metric:active,.qv-modern .modern-shortcut:active{transform:scale(.96)}
+.qv-modern .modern-record,.qv-modern .modern-record-form,.qv-modern .modern-disclosure,.qv-modern .modern-management .management{border-radius:22px}
+.qv-modern .modern-record-fields{gap:13px}
+.qv-modern .modern-management .management{box-shadow:none;border-color:var(--q-line)}
+.qv-modern .modern-search{border-radius:19px;box-shadow:none}
+.qv-modern .management-filters button{border-radius:24px}
+.qv-modern .ber-screen .ber-metric.primary{border-radius:24px;background:linear-gradient(110deg,#204b34,#39734f)}
+.qv-modern .ber-screen .ber-group{box-shadow:none;border-radius:22px}
+.qv-modern .modern-content{animation:quintal-in .22s ease-out both}
+@keyframes quintal-in{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.qv-modern .modern-content{animation:none}}
+/* Floating navigation keeps all five destinations readable even at 320px. */
+@media(max-width:759px){
+ .qv-modern main#app{padding-bottom:calc(116px + env(safe-area-inset-bottom));padding-top:12px}
+ .qv-modern .bottom.modern-nav{left:11px;right:11px;bottom:max(10px,env(safe-area-inset-bottom));padding:5px 5px;border:1px solid #e4e3d9;border-radius:24px;box-shadow:0 9px 33px #24352a25,0 1px 7px #2539270d;background:rgba(255,254,250,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+ .qv-modern .modern-nav .nav-items{gap:2px}
+ .qv-modern .modern-nav .nav-items button{min-height:57px;border-radius:18px;gap:3px;padding:5px 0}
+ .qv-modern .modern-nav .nav-items button.active,.qv-modern .modern-nav .nav-items button.mobile-active{background:#e7eee3;color:#27593a}
+ .qv-modern .modern-nav .nav-items button .modern-icon{background:none;width:32px;height:25px}
+ .qv-modern .modern-nav .nav-items button .modern-icon svg{width:22px;height:22px}
+ .qv-modern .modern-nav .nav-items button .nav-label{font-size:10.5px;font-weight:660;line-height:13px}
+ .qv-modern .modern-nav .nav-items button.active .nav-label,.qv-modern .modern-nav .nav-items button.mobile-active .nav-label{font-weight:760}
+ .qv-modern .quick-dialog{border-radius:30px 30px 0 0}
+ [data-theme=dark] .qv-modern .bottom.modern-nav{background:#213128!important;box-shadow:0 8px 28px #0005}
+ [data-theme=dark] .qv-modern .modern-nav .nav-items button.active,[data-theme=dark] .qv-modern .modern-nav .nav-items button.mobile-active{background:#385443;color:#c7edd1}
+}
+@media(max-width:360px){
+ .qv-modern .bottom.modern-nav{left:7px;right:7px;padding:4px}
+ .qv-modern .modern-nav .nav-items button .nav-label{font-size:10px;letter-spacing:-.25px}
+ .qv-modern .modern-metrics .modern-metric{grid-template-columns:32px minmax(0,1fr);column-gap:7px;padding:13px 8px}
+ .modern-metrics .metric-icon{width:32px;height:32px}
+ .modern-metrics .modern-metric strong{font-size:26px}
+ .qv-modern .today-card{padding:20px 15px}
+ .today-copy>strong{font-size:20px}
+}
+@media(min-width:760px){
+ .qv-modern .today-card{min-height:200px;padding:28px 32px}
+ .qv-modern .dashboard-greeting h2{font-size:43px}
+ .qv-modern .modern-metrics .modern-metric{border-bottom:0!important;border-right:1px solid var(--q-line);min-height:106px;padding:20px 16px}
+ .qv-modern .modern-metrics .modern-metric:last-child{border-right:0}
+ .qv-modern .modern-shortcut{flex-direction:row;justify-content:center;min-height:70px;border:0}
+ .shortcut-icon{width:47px;height:47px}
+ .modern-shortcut>span:last-child{font-size:13px}
+ .qv-modern .bottom.modern-nav{border-right:1px solid var(--q-line);background:var(--q-bg)}
+}
+[data-theme=dark] .qv-modern .modern-metrics .modern-metric,[data-theme=dark] .qv-modern .modern-shortcut{background:transparent!important}
+[data-theme=dark] .qv-modern .modern-metrics .metric-icon{background:#324c3c;color:#b4e0bc}
+[data-theme=dark] .qv-modern .modern-shortcut .shortcut-icon{background:#2c4435!important;color:#c0e5c9!important}
+[data-theme=dark] .qv-modern .modern-metrics .metric-amber .metric-icon,[data-theme=dark] .qv-modern .modern-metrics .metric-sand .metric-icon{background:#443e2e;color:#e2c78f}
+[data-theme=dark] .qv-modern .modern-metrics .metric-blue .metric-icon{background:#2c4641;color:#b3d9cd}

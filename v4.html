@@ -7,7 +7,7 @@
 <script src="./bercario.js?v=2"></script>
 <script src="./push-ui.js?v=2"></script>
 <link rel="stylesheet" href="./modern.css?v=4">
-<link rel="stylesheet" href="./insights.css?v=1"><script>try{document.documentElement.dataset.theme=localStorage.getItem("qv-theme")||"light"}catch(e){}</script><script src="./modern.js?v=3"></script><script src="./insights.js?v=1"></script>
+<link rel="stylesheet" href="./insights.css?v=1"><link rel="stylesheet" href="./premium.css?v=1"><script>try{document.documentElement.dataset.theme=localStorage.getItem("qv-theme")||"light"}catch(e){}</script><script src="./modern.js?v=3"></script><script src="./insights.js?v=1"></script>
 <body class="qv-modern"><header class="modern-header"><div class="modern-brand"><img src="./quintal-icon.svg" alt=""><div><h1>Quintal do Vitor</h1></div></div></header><main id="app"></main><script>
 const app=document.querySelector('#app');let db,rows=[],mod=QVModern.route(location.hash),editing=null;let animalSpecies=null,animalForm=false,animalDetail=null,animalShowAll=false;
 const defs={'Aves':['Código','Espécie','Raça','Sexo','Situação'],'Matrizes':['Código','Reprodutor','Matrizes'],'Postura':['Data','Grupo','Quantidade#'],'Incubação':['Código','Espécie','Método','Data','Quantidade#','Dias#'],'Ovos':QuintalOvos.campos,'Ovoscopia':['Lote','Ovo','Data','Resultado'],'Nascimento':['Lote','Data','Vivos#','Sem vida#'],'Crescimento':['Ave','Data','Peso#'],'Saúde':['Ave','Data','Produto','Retorno'],'Alimentação':['Data','Grupo','Produto','Quantidade'],'Manejo':['Data','Atividade'],'Financeiro':['Data','Tipo','Descrição','Valor#']};

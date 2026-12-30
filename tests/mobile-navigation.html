@@ -2,11 +2,11 @@
 <style>body{font:14px system-ui;background:#f4f6f2;color:#243a2d;padding:16px;margin:0}h1{font-size:20px}#frames{display:flex;flex-wrap:wrap;gap:16px}section{max-width:100%}iframe{height:700px;max-width:100%;border:1px solid #c5d4c8;border-radius:18px}p{font-weight:600}.pass{color:#236b3d}.fail{color:#a92d29}</style>
 <h1>Verificação da navegação móvel</h1><p id="result">Verificando…</p><div id="frames"></div>
 <script>
-(async()=>{const html=await(await fetch('../v4.html?layout=4')).text(),legacy=new DOMParser().parseFromString(html,'text/html').querySelector('style').textContent,results=[];
+(async()=>{const html=await(await fetch('../v4.html?layout=5')).text(),legacy=new DOMParser().parseFromString(html,'text/html').querySelector('style').textContent,results=[];
 for(const width of [320,375,390,430]){
  const section=document.createElement('section'),status=document.createElement('p'),frame=document.createElement('iframe');
  status.textContent=width+' px — verificando';frame.title='Prévia '+width+' pixels';frame.width=width;section.append(status,frame);document.querySelector('#frames').append(section);
- await new Promise(resolve=>{frame.onload=resolve;frame.src='visual-preview.html?layout=4'});
+ await new Promise(resolve=>{frame.onload=resolve;frame.src='visual-preview.html?layout=5'});
  const doc=frame.contentDocument,style=doc.createElement('style');style.textContent=legacy;doc.head.prepend(style);
  const win=frame.contentWindow,items=[...doc.querySelectorAll('.modern-nav .nav-items button:not(.nav-extra)')];
  const okay=items.length===5&&items.every(b=>{const l=b.querySelector('.nav-label'),a=b.getBoundingClientRect(),r=l.getBoundingClientRect();return parseFloat(win.getComputedStyle(l).fontSize)<=11&&r.left>=a.left-.5&&r.right<=a.right+.5&&l.scrollWidth<=l.clientWidth+1&&a.width>=44&&a.height>=44;});
