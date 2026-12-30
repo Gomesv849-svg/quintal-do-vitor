@@ -1,0 +1,14 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+for(const f of ['calendario-incubacao.js','modern.js','quintal-next.js','quintal-complete.js'])vm.runInThisContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'));
+const storage=new Map();global.localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+let online=false;Object.defineProperty(global.navigator,'onLine',{configurable:true,get:()=>online});
+const uid='11111111-2222-4333-8444-555555555555',lot={id:uid,modulo:'Incubação',dados:{Código:'A',Quantidade:3,Data:'2026-12-10',Dias:21,Espécie:'Galinha'}},r={id:'r',modulo:'Metas',dados:{Título:'Horta',Progresso:1}};
+assert.equal(QVModern.route('#ovo-'+uid+'-2'),'Rastreabilidade');assert.equal(QVComplete.parseTraceHash('#ovo-'+uid+'-2').index,2);assert.equal(QVComplete.parseTraceHash('#lote-'+uid).lot,uid);
+assert.equal(QVComplete.eggCode(lot,2),'A-02');assert.equal(QVComplete.eggSummary([lot],lot).n,3);
+assert.equal(QVComplete.parseReadings('data;recinto;temperatura;umidade\n2026-12-30;Chocadeira;37,5;70')[0]['Temperatura (°C)'],37.5);
+assert.throws(()=>QVComplete.parseReadings('2026-02-30;Chocadeira;37;70'));
+assert.throws(()=>QVComplete.parseReadings('2026-12-30;Chocadeira;37;105'));
+assert.equal(QVComplete.commandType('Coloquei comida para todos'),'Alimentar');assert.equal(QVComplete.commandType('Preciso alimentar?'),'');
+assert.equal(QVComplete.photos([{id:'x',modulo:'Álbum',dados:{'Foto URL':'javascript:alert(1)'}}]).length,0);
+let server={...r.dados};const db={from(){return {upsert:async()=>({error:null})}},rpc:async(_,v)=>{if(JSON.stringify(server)!==JSON.stringify(v.p_expected))return {data:false};server=v.p_dados;return {data:true}}};
+(async()=>{QVNext.init(db,'fake-user');await QVNext.edit(r,{...r.dados,Progresso:2});assert.equal(QVNext.pending(),1);assert.equal(QVNext.merge([r])[0].dados.Progresso,2);online=true;await QVNext.flush();assert.equal(server.Progresso,2);assert.equal(QVNext.pending(),0);online=false;await QVNext.edit({...r,dados:server},{...server,Progresso:3});server={...server,Progresso:4};online=true;await QVNext.flush();assert.equal(server.Progresso,4);assert.equal(QVNext.pending(),1);assert.equal(QVNext.merge([{...r,dados:server}])[0].dados.Progresso,4);await assert.rejects(()=>QVNext.edit(lot,lot.dados));QVNext.init(db,'other-user');assert.equal(QVNext.pending(),0);console.log('PASS: QR routes, egg positions, CSV validation, voice commands, safe photos, offline updates, conflict protection and account isolation.');})().catch(e=>{console.error(e);process.exit(1)});

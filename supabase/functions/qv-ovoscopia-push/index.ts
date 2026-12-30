@@ -54,6 +54,11 @@ Deno.serve(async req=>{
       if(tasks.length)push({id:'daily-summary',day:today,msg:tasks.length+' atividade(s) pendente(s) no Meu Dia'},'rotina');
       for(const r of custom){const d=r.dados,t=d.Grupo+' — '+d.Atividade;if(d.Horário&&!done.has(t))push({id:r.id+'-routine',day:today,msg:t},'rotina',clock(d.Horário,scheduled))}
     }
+    if(cats.includes('rotina')){
+      // Do not send delegated task details to lock screens.
+      const {data:delegated,error:delegationError}=await db.from('qv_shared_tasks').select('id,due_on,done').eq('assistant',uid).eq('done',false).lte('due_on',today);
+      if(!delegationError&&delegated?.length)push({id:'shared-due-'+delegated.map(r=>r.id).sort().join('-').slice(0,200),day:today,msg:'Você tem atividade compartilhada pendente no Modo ausência'},'rotina');
+    }
     byUser.set(uid,events);
   }
   let sent=0,failed=0;
