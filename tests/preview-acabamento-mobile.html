@@ -6,11 +6,11 @@
 for(const width of [320,375,390,430]){
  const section=document.createElement('section'),status=document.createElement('p'),frame=document.createElement('iframe');
  status.textContent=width+' px — verificando';frame.title='Prévia '+width+' pixels';frame.width=width;section.append(status,frame);document.querySelector('#frames').append(section);
- await new Promise(resolve=>{frame.onload=resolve;frame.src='preview-acabamento.html?visual=2'});
+ await new Promise(resolve=>{frame.onload=resolve;frame.src='preview-acabamento.html?visual=3'});
  const doc=frame.contentDocument;
  const win=frame.contentWindow,items=[...doc.querySelectorAll('.modern-nav .nav-items button:not(.nav-extra)')];
  const okay=items.length===5&&items.every(b=>{const l=b.querySelector('.nav-label'),a=b.getBoundingClientRect(),r=l.getBoundingClientRect();return parseFloat(win.getComputedStyle(l).fontSize)<=11&&r.left>=a.left-.5&&r.right<=a.right+.5&&l.scrollWidth<=l.clientWidth+1&&a.width>=44&&a.height>=44;});
- const noOverflow=doc.documentElement.scrollWidth<=width+1;results.push(okay&&noOverflow);status.textContent=width+' px — '+(okay&&noOverflow?'5 nomes cabem sem sobreposição':'Falha de encaixe');status.className=okay?'pass':'fail';
+ const noOverflow=doc.documentElement.scrollWidth<=width+1;const brand=doc.querySelector(".modern-brand").getBoundingClientRect(),tools=doc.querySelector(".app-tools").getBoundingClientRect(),headerOkay=brand.right<=tools.left+1;results.push(okay&&noOverflow&&headerOkay);status.textContent=width+' px — '+(okay&&noOverflow&&headerOkay?'Menu e cabeçalho sem sobreposição':'Falha de encaixe');status.className=okay?'pass':'fail';
 }
 document.querySelector('#result').textContent=results.every(Boolean)?'PASS: quatro larguras verificadas, sem sobreposição.':'Falha em uma ou mais larguras.';
 })().catch(e=>document.querySelector('#result').textContent='Erro: '+e.message);

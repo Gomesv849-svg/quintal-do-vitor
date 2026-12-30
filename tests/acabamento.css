@@ -244,3 +244,10 @@ body.qv-polished .qv-outcome-grid div{border-radius:14px;background:#eaf1e9;padd
 [data-theme=dark] body.qv-polished .qv-overview-stat,[data-theme=dark] body.qv-polished .qv-outcome-grid div{background:#2a4031!important}
 [data-theme=dark] body.qv-polished .qv-overview-death{background:#3e2f27!important}
 @media(max-width:759px){[data-theme=dark] body.qv-polished .modern-nav .nav-items button.active .modern-icon,[data-theme=dark] body.qv-polished .modern-nav .nav-items button.mobile-active .modern-icon{background:#9bc8a5!important;color:#173424}}
+@media(max-width:360px){
+ body.qv-polished .modern-brand h1{font-size:14px}
+ body.qv-polished .modern-brand{gap:7px}
+ body.qv-polished #quickAdd{width:39px;min-width:39px;justify-content:center;padding:8px}
+ body.qv-polished #quickAdd span{display:none}
+ body.qv-polished .app-tools{gap:7px}
+}
