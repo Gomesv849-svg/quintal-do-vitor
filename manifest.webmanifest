@@ -1,1 +1,17 @@
-{"name":"Quintal do Vitor","short_name":"Quintal do Vitor","start_url":"./v2.html","scope":"./","display":"standalone","background_color":"#f5f5ed","theme_color":"#294b37","icons":[{"src":"quintal-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "name": "Quintal do Vitor",
+  "short_name": "Quintal do Vitor",
+  "start_url": "./v4.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f0",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "quintal-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

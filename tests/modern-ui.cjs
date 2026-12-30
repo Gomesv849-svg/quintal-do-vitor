@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.resolve(__dirname,'..');
+for(const name of ['calendario-incubacao.js','bercario.js','modern.js'])vm.runInThisContext(fs.readFileSync(path.join(root,name),'utf8'));
+for(const [,mods] of QVModern.sections)for(const m of mods)assert.equal(QVModern.route('#'+QVModern.slug(m)),m);
+assert.equal(QVModern.route('#chocadeira'),'Ovos');assert.equal(QVModern.route(''),'Painel');assert.equal(QVModern.route('#bercario'),'Berçário');assert.equal(QVModern.route('#%invalid'),'Painel');
+const shell=QVModern.shell('Berçário');for(const m of ['Painel','Aves','Incubação','Manejo diário','Gestão','Berçário'])assert.ok(shell.includes('data-mod="'+m+'"'));
+assert.ok(shell.includes('id="logout"'));assert.ok(shell.includes('mobile-active'));
+const fake=()=>({classList:{add(){}},innerHTML:'',querySelector(){return fake()},querySelectorAll(){return []}});
+global.QVIncubacao={overviewStats:()=>({incubating:12,born:2,post:1}),fmt:s=>s,renderList(){}};
+global.QVPush={add(){}};
+const c=fake(),rows=[{id:'l',modulo:'Incubação',dados:{Código:'L1',Espécie:'Galinha',Data:'2026-12-20',Dias:'21',Quantidade:4,qvResultado:{vivos:1,pos:1}}},{id:'a',modulo:'Aves',dados:{Situação:'Ativa'}},{id:'p',modulo:'Berçário',dados:{Origem:'Compra',Vivos:4}}];
+QVModern.dashboard(c,rows,()=>{},()=>6,()=>[{msg:'Vacina pendente',day:'2026-12-30'}],{},()=>{},()=>{});
+for(const s of ['Animais ativos','Filhotes no berçário','<strong>5</strong>','Vacina pendente','Orçamento do mês','Detalhes da incubação','Notificações'])assert.ok(c.innerHTML.includes(s),s);
+const html=fs.readFileSync(path.join(root,'v4.html'),'utf8');
+for(const m of ['Ovos','Aves','Manejo diário','Incubação','Mortalidade','Berçário','Financeiro','Gestão'])assert.ok(html.includes(m),m);
+for(const file of ['index.html','v2.html','v3.html'])assert.ok(fs.readFileSync(path.join(root,file),'utf8').includes("location.replace('./v4.html'+location.search+location.hash)"));
+console.log('PASS: rotas, atalhos, links antigos, indicadores, módulos e navegação.');
