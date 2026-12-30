@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.resolve(__dirname,'..');
+for(const f of ['calendario-incubacao.js','modern.js','quintal-next.js'])vm.runInThisContext(fs.readFileSync(path.join(root,f),'utf8'));
+const storage=new Map();global.localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+let online=false;Object.defineProperty(global.navigator,'onLine',{configurable:true,get:()=>online});
+const td='2026-12-30',rows=[{id:'a',modulo:'Aves',dados:{Nome:'Rafinha',Espécie:'Galinha',Situação:'Ativa'}},{id:'b',modulo:'Aves',dados:{Nome:'Bianca',Espécie:'Caprino',Situação:'Ativa'}},{id:'r',modulo:'Rotina personalizada',dados:{Data:'2026-12-23',Frequência:'Semanal',Grupo:'Todos',Atividade:'Limpar'}},{id:'l',modulo:'Lembretes',dados:{Data:td,Frequência:'Diária',Título:'Conferir ração'}},{id:'egg',modulo:'Incubação',dados:{Data:'2026-12-10',Espécie:'Galinha',Código:'L1',Quantidade:6,Dias:21}}];
+const before=JSON.stringify(rows),state=QVNext.tasks(rows,td);
+assert.ok(state.pending.includes('Galinha — Alimentar'));assert.ok(state.pending.includes('Caprino — Alimentar'));assert.ok(state.pending.includes('Todos — Limpar'));
+assert.equal(QVNext.reminderEvents(rows,td,1).length,2);
+assert.ok(QVNext.attention(rows,td,[]).some(a=>a.msg.includes('Previsão de nascimento')));
+assert.ok(QVNext.search(rows,'Rafinha',['Aves']).some(r=>r.id==='a'));
+assert.ok(QVNext.search(rows,'registrar nascimento',[]).some(r=>r.mod==='Incubação'));
+assert.equal(JSON.stringify(rows),before);
+const sent=new Map();const db={from(){return{upsert:async r=>{sent.set(r.id,r);return {error:null}}}}};
+(async()=>{QVNext.init(db,'test-user');QVNext.cache(rows);const entries=[{modulo:'Manejo',dados:{Data:td,Atividade:'Galinha — Alimentar'}}];await QVNext.add(entries,{daily:true});await QVNext.add(entries,{daily:true});assert.equal(QVNext.pending(),1);assert.equal(QVNext.merge(rows).length,rows.length+1);online=true;await QVNext.flush();assert.equal(QVNext.pending(),0);assert.equal(sent.size,1);QVNext.init(db,'other-user');assert.equal(QVNext.cached(),null);assert.equal(QVNext.pending(),0);console.log('PASS: rotinas semanais, lembretes, pesquisa, previsão, fila offline, deduplicação e isolamento de conta.');})().catch(e=>{console.error(e);process.exit(1)});

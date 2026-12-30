@@ -6,13 +6,13 @@ const num=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
 const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s:null;
 const short=s=>s.slice(8,10)+'/'+s.slice(5,7);
 const fmt=(v,m)=>m==='expenses'?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):v.toLocaleString('pt-BR');
-const info={eggs:['Ovos','Ovos registrados','Ovos do módulo Ovos, por data de coleta.'],hatch:['Eclosão','Taxa de eclosão','Lotes encerrados com resultado completo, em todo o histórico.'],flock:['Plantel','Entradas de animais','Animais cadastrados com data de chegada; não representa o saldo histórico.'],expenses:['Despesas','Despesas registradas','Compras registradas e lançamentos de despesa no financeiro.']};
+const info={eggs:['Ovos','Ovos registrados','Ovos do módulo Ovos, por data de coleta.'],hatch:['Eclosão','Taxa de eclosão','Lotes encerrados com resultado completo, em todo o histórico.'],flock:['Plantel','Entradas de animais','Animais cadastrados com data de chegada; não representa o saldo histórico.'],expenses:['Despesas','Despesas registradas','Compras registradas, filhotes com integração ativada e despesas manuais.']};
 function series(rows,mode,days,today){
  const entries=rows.flatMap(r=>{
   let d=r.dados||{},v=0,day=date(d.Data);
   if(mode==='eggs'&&r.modulo==='Ovos')v=num(d.Quantidade||1);
   else if(mode==='flock'&&r.modulo==='Aves'){day=date(d.Chegada);v=1;}
-  else if(mode==='expenses'&&(r.modulo==='Compra de alimentos'||(r.modulo==='Financeiro'&&d.Tipo==='Despesa')))v=num(d.Valor);
+  else if(mode==='expenses'&&(r.modulo==='Compra de alimentos'||(r.modulo==='Berçário'&&d.Origem==='Compra'&&d.qvFinanceAuto===true)||(r.modulo==='Financeiro'&&d.Tipo==='Despesa')))v=num(d.Valor);
   else return [];
   return day?[{day,v}]:[];
  });

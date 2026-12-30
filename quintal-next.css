@@ -1,0 +1,66 @@
+/* A concise home experience, maintaining the original Quintal palette and controls. */
+.qv-modern .next-home{padding:0 1px}
+.next-greeting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}
+.next-greeting small{font-size:12px;text-transform:capitalize}
+.qv-modern .next-greeting h2{font-size:33px;letter-spacing:-1.25px;margin:4px 0 0;font-weight:760}
+.qv-modern .next-icon-btn{position:relative;width:46px;height:46px;background:var(--q-white);color:var(--q-green);border:1px solid var(--q-line);margin:0;padding:10px;border-radius:16px}
+.next-icon-btn i{position:absolute;top:3px;right:3px;min-width:19px;height:19px;border-radius:20px;background:#ad7741;color:white;font-size:10px;font-weight:700;font-style:normal;display:grid;place-items:center;border:1px solid white}
+.qv-modern .next-search{display:flex;align-items:center;gap:11px;width:100%;background:var(--q-white);color:var(--q-muted);border:1px solid var(--q-line);border-radius:17px;min-height:52px;padding:0 14px;margin:0 0 13px;text-align:left}
+.qv-modern .next-search span{flex:1;font-size:14px;font-weight:550}
+.qv-modern .next-search input{padding:0;border:0;background:transparent;margin:0;min-height:49px;box-shadow:none}
+.next-search>svg:last-child{width:17px}
+.qv-modern .next-day{background:#1c4934 url('./assets/quintal-hero.jpg') center right/cover no-repeat;position:relative;border:0;color:white;padding:19px 17px;margin:0 0 20px;border-radius:22px;overflow:hidden;isolation:isolate;box-shadow:0 7px 20px #1c493424}
+.next-day:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#173d2df5 0%,#1b4935e8 36%,#204c399c 70%,#13332670);z-index:-1}
+.next-day-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:72px}.next-day-head>div{min-width:0;flex:1}
+.qv-modern .next-day-head small{display:block;color:#f1ead9;font-size:13px;font-weight:650;margin-bottom:6px}
+.next-day-head strong{display:block;color:white;font-size:22px;line-height:1.19;letter-spacing:-.4px}
+.next-ring{position:relative;border-radius:50%;width:68px;height:68px;flex:none;background:conic-gradient(#e0bd82 var(--p),#ffffff35 0);display:grid;place-items:center}
+.next-ring b{display:grid;place-items:center;width:55px;height:55px;background:#24513b;border-radius:50%;font-size:18px;color:white}
+.next-day-actions{display:flex;gap:7px;align-items:center;margin-top:11px}
+.qv-modern .next-day-actions button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;flex:1;min-width:0;background:#ffffff21;color:white;font-size:12px;margin:0;padding:8px 6px;border:1px solid #ffffff50;border-radius:13px;text-align:center}
+.qv-modern .next-day-actions button:first-child{background:#f5f2e8;color:#204b35;border:0}
+.next-day-actions svg{width:16px}
+.next-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:19px 0 9px}
+.qv-modern .next-heading h3{font-size:18px;letter-spacing:-.35px;margin:0;line-height:1.2}
+.qv-modern .next-heading button{display:flex;align-items:center;gap:2px;background:transparent;color:var(--q-green);margin:0;padding:5px 0;font-size:12px;min-height:35px;white-space:nowrap}
+.next-heading button svg{width:15px}
+.next-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--q-white);border:1px solid var(--q-line);border-radius:18px;overflow:hidden}
+.qv-modern .next-stats button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;min-height:94px;background:transparent;color:var(--q-ink);border:0;border-right:1px solid var(--q-line);border-radius:0;margin:0;padding:13px 4px}
+.next-stats button:last-child{border-right:0}.next-stats .modern-icon{color:var(--q-green)}
+.next-stats button:nth-child(2) .modern-icon{color:#ab7e3d}
+.next-stats b{font-size:25px;line-height:1.1;letter-spacing:-.5px}
+.next-stats small{font-size:11px;font-weight:600}
+.qv-modern .next-attention{display:flex;align-items:center;gap:12px;background:#f3ecdf;color:var(--q-ink);border:1px solid #eadfca;border-radius:17px;width:100%;padding:15px;text-align:left;margin:0}
+.next-attention>span{width:38px;height:38px;background:#e8d9bb;color:#946b31;border-radius:50%;display:grid;place-items:center;flex:none}
+.next-attention>div{flex:1;min-width:0}.next-attention b,.next-attention small{display:block}.next-attention b{font-size:13px;line-height:1.35}.next-attention small{margin-top:5px;font-size:11px}.next-attention>svg{width:17px}
+.next-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.qv-modern .next-quick button{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;color:var(--q-ink);padding:1px 0;margin:0;border:0;min-height:78px}
+.next-quick .modern-icon{display:grid;place-items:center;width:51px;height:51px;background:#e5eee3;border-radius:17px;color:#386a47}
+.next-quick button:nth-child(2n) .modern-icon{background:#efe8d8;color:#94763e}
+.next-quick small{font-size:11px;line-height:1.2;text-align:center;font-weight:650}
+.next-history{background:var(--q-white);border:1px solid var(--q-line);border-radius:17px;padding:0 12px}.next-history>p{padding:8px}
+.qv-modern .next-list{display:flex;align-items:center;gap:11px;background:transparent;color:var(--q-ink);border:0;border-bottom:1px solid var(--q-line);border-radius:0;text-align:left;width:100%;margin:0;padding:13px 1px;min-height:59px}
+.next-list:last-child{border-bottom:0}.next-list>span:first-child{width:36px;height:36px;display:grid;place-items:center;background:var(--q-soft);color:var(--q-green);border-radius:13px;flex:none}
+.next-list>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.next-list b{font-size:13px;line-height:1.35;overflow-wrap:anywhere}.next-list small{font-size:11px;font-weight:500}.next-list>svg{width:16px;color:var(--q-muted)}
+.next-thumb{width:45px;height:45px;border-radius:10px;object-fit:cover;flex:none}
+.qv-modern .next-settings{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%;background:transparent;color:var(--q-green);margin:15px 0 0;padding:12px 4px;font-size:12px}
+.next-settings>svg:last-child{width:15px}
+.next-page{min-width:0}.next-page h2{margin-bottom:14px}.next-page>section{margin-top:12px}
+.qv-modern .next-page .next-list{background:var(--q-white);padding:13px 12px;border-radius:14px;margin:7px 0;border:1px solid var(--q-line)}
+.next-check{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14px}.next-check input{width:21px;height:21px;margin:0;flex:none}
+.next-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qv-modern .next-secondary{background:var(--q-soft);color:var(--q-green)}
+.next-dialog{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:88dvh;overflow:auto;padding:18px 21px calc(20px + env(safe-area-inset-bottom));margin:0;border-radius:26px 26px 0 0;background:var(--q-white);border:0;color:var(--q-ink);box-shadow:0 -15px 50px #132e2366}
+.next-dialog::backdrop{background:#182c2280;backdrop-filter:blur(2px)}
+.next-dialog .next-heading{margin:0 0 12px}
+.next-dialog form>button{width:100%;margin:8px 0 0}
+.next-offline{background:#f1e9db;color:#74572e;border-radius:10px;padding:9px;font-size:12px;margin-bottom:10px}
+[data-theme=dark] .qv-modern .next-day{background:#1c4934 url('./assets/quintal-hero.jpg') center right/cover no-repeat!important}
+[data-theme=dark] .qv-modern .next-attention{background:#392f21;color:#f4ecdd;border-color:#524532}
+[data-theme=dark] .qv-modern .next-search,[data-theme=dark] .qv-modern .next-stats,[data-theme=dark] .qv-modern .next-history{background:var(--q-white);color:var(--q-ink)}
+[data-theme=dark] .qv-modern .next-day-actions button{color:white!important}
+[data-theme=dark] .qv-modern .next-day-actions button:first-child{color:#204b35!important}
+[data-theme=dark] .qv-modern .next-stats button,[data-theme=dark] .qv-modern .next-list,[data-theme=dark] .qv-modern .next-quick button{color:var(--q-ink)!important}
+[data-theme=dark] .qv-modern .next-heading button,[data-theme=dark] .qv-modern .next-settings,[data-theme=dark] .qv-modern .next-icon-btn{color:var(--q-green)!important}
+@media(min-width:760px){.next-home{max-width:740px;margin:auto}.qv-modern .next-day{min-height:180px;padding:22px 25px}.next-day-head strong{font-size:25px}.next-day-actions{max-width:440px}.next-dialog{inset:0;margin:auto;width:min(450px,90vw);border-radius:23px;padding:23px}}
+@media(max-width:360px){.qv-modern .next-greeting h2{font-size:29px}.next-day-head strong{font-size:20px}.qv-modern .next-day{padding:15px}.qv-modern .next-heading h3{font-size:16px}.next-heading button{font-size:11px}}

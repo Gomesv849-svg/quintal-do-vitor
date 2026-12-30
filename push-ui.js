@@ -19,7 +19,7 @@ const QVPush=(()=>{
   function add(c,db){
     if(c.querySelector('[data-qv-push]'))return;
     const p=document.createElement('section');p.className='qv-cal';p.setAttribute('data-qv-push','');
-    p.innerHTML='<h3>Notificações de ovoscopia</h3><p>Receba um aviso um dia antes e no dia de cada ovoscopia, mesmo com o aplicativo fechado.</p><button type="button">Ativar notificações no celular</button><button type="button" hidden class="qv-secondary">Desativar</button><small aria-live="polite"></small><small>No iPhone: adicione o site à Tela de Início via Safari e abra pelo ícone.</small>';
+    p.innerHTML='<h3>Notificações do Quintal</h3><p>Receba avisos de ovoscopia e as categorias configuradas na central de notificações, mesmo com o aplicativo fechado.</p><button type="button">Ativar notificações no celular</button><button type="button" hidden class="qv-secondary">Desativar</button><small aria-live="polite"></small><small>No iPhone: adicione o site à Tela de Início via Safari e abra pelo ícone.</small>';
     const overview=c.querySelector('.qv-overview');if(overview)overview.after(p);else c.prepend(p);const [on,off]=p.querySelectorAll('button'),status=p.querySelector('small');
     const report=msg=>status.textContent=msg;
     on.onclick=async()=>{on.disabled=true;try{await enable(db);report('Notificações ativadas neste dispositivo.');on.hidden=true;off.hidden=false}catch(e){report(e.message)}finally{on.disabled=false}};
@@ -28,3 +28,4 @@ const QVPush=(()=>{
   }
   return {enable,disable,add};
 })();
+
