@@ -1,0 +1,16 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Teste visual móvel — incubação</title><style>body{font:14px system-ui;background:#f3f4f2;margin:12px}#frames{display:flex;gap:12px;align-items:start;flex-wrap:wrap}iframe{height:820px;border:1px solid #aab5aa;border-radius:15px;display:block}h1{font-size:20px}header{padding:10px 0;font-weight:700}</style><h1>Incubação · testes em telas de celular</h1><p>Somente dados fictícios. Nenhum dado real é acessado ou modificado.</p><div id="frames"></div><script>
+for(const width of [320,375,390,430]){
+ const box=document.createElement('div'),status=document.createElement('header'),frame=document.createElement('iframe');
+ status.textContent=width+' px · executando';frame.width=width;frame.src='preview-acabamento.html?visual=9';box.append(status,frame);document.querySelector('#frames').append(box);
+ frame.addEventListener('load',()=>{
+ try{const d=frame.contentDocument,w=frame.contentWindow;w.go('Incubação');const stage=d.querySelector('[data-qv-stage]');if(!stage||d.querySelectorAll('[data-qv-stage]').length!==6)throw Error('etapas ausentes');
+ const legend=d.querySelector('[data-chart-item]');legend.click();if(legend.getAttribute('aria-pressed')!=='true')throw Error('gráfico não responde');d.querySelector('[data-chart-reset]').click();
+ stage.click();const modal=d.querySelector('dialog[open]');if(!modal)throw Error('editor não abriu');modal.querySelector('[data-cancel]').click();if(d.querySelector('dialog[open]'))throw Error('editor não fechou');
+ d.querySelector('.qv-closed-history').open=true;const old=d.querySelector('.qv-closed-history [data-qv-result]');old.click();if(!d.querySelector('dialog[open]'))throw Error('resultado não abriu');d.querySelector('dialog[open] [data-cancel]').click();d.querySelector('.qv-closed-history').open=false;
+ w.go('Desempenho');const point=d.querySelector('[data-point]');point.click();if(d.querySelector('[data-point][aria-pressed=true]')===null)throw Error('barra não selecionada');d.querySelector('[data-mode=hatch]').click();if(!d.querySelector('[data-qv-distribution]'))throw Error('eclosão sem gráfico');
+ w.go('Incubação');if(d.documentElement.scrollWidth>width+1)throw Error('overflow horizontal '+d.documentElement.scrollWidth);
+ status.textContent=width+' px · OK: gráfico, etapas, editor e resultado';status.style.color='#275d40';d.querySelector('.qv-cal-v2').scrollIntoView({block:'start'});
+ }catch(e){status.textContent=width+' px · FALHOU: '+e.message;status.style.color='darkred'}
+ });
+}
+</script></html>

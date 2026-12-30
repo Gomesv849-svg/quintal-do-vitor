@@ -57,7 +57,7 @@ const QVIncubacao=(()=>{
       const valid=!custom.checked||p&&values[0]>=1&&values[0]<values[1]&&values[1]<values[2]&&values[2]<=p.stop;
       fields[2].setCustomValidity(valid?'':'Informe três dias crescentes, até o dia de suspensão da rolagem.');
       const s=Q.schedule({dados:{...snapshot(),qvDiasOvoscopia:custom.checked&&valid?values:null}});
-      panel.querySelector('.qv-preview').innerHTML=link?.value?'<p>O calendário será acompanhado no lote vinculado.</p>':s&&valid?s.events.map(e=>'<p><b>'+safe(e.label)+'</b> · '+fmt(e.day)+' ('+e.offset+'º dia)</p>').join('')+'<small>Eclosão estimada: '+fmt(s.hatch)+'. Confirme a duração adequada para a espécie/raça.</small>':'<small>Informe a data inicial e a duração para calcular as datas.</small>';
+      panel.querySelector('.qv-preview').innerHTML=link?.value?'<p>O calendário será acompanhado no lote vinculado.</p>':s&&valid?'<div class="qv-plan">'+s.events.map((e,i)=>'<div><i>'+[1,2,3][i]+'</i><span><b>'+safe(e.label)+'</b><small>Dia '+e.offset+'</small></span><strong>'+fmt(e.day).slice(0,5)+'</strong></div>').join('')+'</div><p class="qv-data-note">Eclosão estimada: <b>'+fmt(s.hatch)+'</b>. Confirme a duração adequada para a espécie/raça.</p>':'<small>Informe a data inicial e a duração para calcular as datas.</small>';
     }
     sp.addEventListener('change',()=>sync(true));
     form.elements.namedItem('Raça')?.addEventListener('change',()=>{if(!row?.dados?.Dias)sync(true)});
@@ -103,37 +103,45 @@ const QVIncubacao=(()=>{
     result.deaths=result.post+result.embryo+result.legacyDead;
     return result;
   }
+  function outcomeParts(o,total,closed=false){
+    const n=k=>Math.max(0,Number.isFinite(Number(o?.[k]))?Number(o[k]):0);
+    const items=[
+      {key:'alive',label:'Sobreviventes',short:'Vivos',value:n('vivos')},
+      {key:'post',label:'Óbito após nascer',short:'Após nascer',value:n('pos')},
+      {key:'embryo',label:'Óbito dentro do ovo',short:'Dentro do ovo',value:n('embriao')},
+      {key:'infertile',label:'Inférteis',short:'Inférteis',value:n('inferteis')},
+      {key:'discarded',label:'Quebrados ou descartados',short:'Perdas',value:n('perdas')},
+      {key:'unknown',label:'Desfecho desconhecido',short:'Desconhecido',value:n('desconhecidos')},
+      {key:'pending',label:closed?'Sem desfecho registrado':'Aguardando resultado',short:'Sem desfecho',value:Math.max(0,total-counted(o))}
+    ];
+    return items;
+  }
   function renderOverview(c,rows){
     setup();
     const existing=c.querySelector('.qv-overview');if(existing)existing.remove();
-    const a=overviewStats(rows),p=document.createElement('section');p.className='qv-overview';p.setAttribute('aria-label','Visão geral da incubação');
-    const num=x=>x.toLocaleString('pt-BR'),metric=(label,value,sub,cls='')=>'<div class="qv-overview-stat '+cls+'"><span>'+label+'</span><strong>'+num(value)+'</strong><small>'+sub+'</small></div>';
-    p.innerHTML='<div class="qv-overview-title"><h2>Visão geral da incubação</h2><span>Todos os lotes</span></div><div class="qv-overview-grid">'+
-      metric('Em incubação',a.incubating,a.active+' lote(s) em andamento','qv-overview-active')+
-      metric('Nasceram',a.born,'Total de eclosões registradas')+
-      metric('Mortes registradas',a.deaths,'No ovo e após nascer','qv-overview-death')+
-      metric('Ovos incubados',a.total,'Total histórico')+
-      '</div><div class="qv-overview-detail"><div><span>Sobreviventes registrados</span><b>'+num(a.alive)+'</b></div><div><span>Morreram após nascer</span><b>'+num(a.post)+'</b></div><div><span>Morreram dentro do ovo</span><b>'+num(a.embryo)+'</b></div>'+
-      (a.legacyDead?'<div><span>Sem vida (histórico)</span><b>'+num(a.legacyDead)+'</b></div>':'')+
-      (a.infertile?'<div><span>Inférteis</span><b>'+num(a.infertile)+'</b></div>':'')+
-      (a.discarded?'<div><span>Quebrados ou descartados</span><b>'+num(a.discarded)+'</b></div>':'')+
-      ((a.unknown+a.pendingClosed)?'<div><span>Sem desfecho conhecido</span><b>'+num(a.unknown+a.pendingClosed)+'</b></div>':'')+
-      '</div><p class="qv-overview-note">'+(a.withResult?'Os totais refletem os resultados registrados; ovos em lotes abertos ainda sem desfecho aparecem em incubação.':'Registre os resultados dos lotes para atualizar nascimentos e mortes.')+(a.legacyLots?' Registros antigos de nascimento entram quando não existe resultado novo para o mesmo lote; a sobrevivência atual não é confirmada nesses registros.':'')+'</p>';
-    c.prepend(p);
+    const a=overviewStats(rows),p=document.createElement('section');p.className='qv-overview qv-overview-v2';p.setAttribute('aria-label','Visão geral da incubação');
+    const num=x=>x.toLocaleString('pt-BR');
+    const parts=[{key:'incubating',label:'Em incubação',value:a.incubating},{key:'alive',label:'Sobreviventes registrados',short:'Vivos',value:a.alive},{key:'post',label:'Óbito após nascer',short:'Após nascer',value:a.post},{key:'embryo',label:'Óbito dentro do ovo',short:'Dentro do ovo',value:a.embryo},{key:'legacy',label:'Sem vida (histórico)',short:'Histórico',value:a.legacyDead},{key:'infertile',label:'Inférteis',value:a.infertile},{key:'discarded',label:'Quebrados ou descartados',short:'Perdas',value:a.discarded},{key:'unknown',label:'Sem desfecho conhecido',short:'Sem desfecho',value:a.unknown+a.pendingClosed}];
+    p.innerHTML='<div class="qv-overview-title"><div><h2>Incubação</h2><small>Todos os lotes</small></div><span class="qv-pill qv-pill-green">'+a.active+' '+(a.active===1?'lote ativo':'lotes ativos')+'</span></div><div class="qv-overview-hero"><div><small>Ovos em incubação</small><strong>'+num(a.incubating)+'</strong><span>'+num(a.total)+' ovos no histórico</span></div><div class="qv-overview-pair"><div><small>Eclodiram</small><b>'+num(a.born)+'</b></div><div><small>Óbitos</small><b>'+num(a.deaths)+'</b></div></div></div><div class="qv-chart-title"><h3>Resultado dos ovos</h3><small>Toque em uma categoria</small></div>'+QVVisual.distribution(parts,{centerValue:num(a.total),centerLabel:'Ovos registrados'})+
+    '<p class="qv-overview-note">'+(a.withResult?'O gráfico mostra os desfechos registrados, sem contar o mesmo ovo duas vezes. Eclodiram inclui filhotes que morreram após nascer.':'Os gráficos serão preenchidos quando os resultados forem registrados.')+(a.legacyLots?' Registros antigos podem não confirmar a sobrevivência atual.':'')+(QVVisual.distributionData(parts).total>a.total?' Existem quantidades históricas acima do total de ovos; confira os lotes.':'')+'</p>';
+    c.prepend(p);QVVisual.bindDistribution(p);
   }
   function outcomeCard(row){
-    const d=row.dados||{},o=d.qvResultado,total=amount(d);
-    return '<div class="qv-outcome"><h4>'+(d.qvEncerrada?'Incubação encerrada':'Resultado da incubação')+'</h4>'+
-      (o?'<div class="qv-outcome-grid">'+outcomeFields.map(([k,label])=>'<div><strong>'+safe(o[k]||0)+'</strong><small>'+label+'</small></div>').join('')+'</div><p><b>Eclosão:</b> '+(total?((Number(o.vivos||0)+Number(o.pos||0))*100/total).toFixed(1).replace('.',',')+'%':'—')+' · '+counted(o)+' de '+total+' ovos registrados</p>'+(o.nascimento?'<small>Nascimento: '+fmt(o.nascimento)+'</small>':'')+(o.obito?'<small>Último óbito pós-eclosão: '+fmt(o.obito)+'</small>':'')+(o.notas?'<small>'+safe(o.notas)+'</small>':''):'<small>Nenhum resultado registrado.</small>')+
+    const d=row.dados||{},o=d.qvResultado,total=amount(d),born=Number(o?.vivos||0)+Number(o?.pos||0);
+    const pct=total?((born*100)/total).toFixed(1).replace(/,0$/,'').replace('.0','').replace('.',',')+'%':'—';
+    return '<div class="qv-outcome qv-outcome-v2"><div class="qv-chart-title"><h4>Resultado da incubação</h4><span class="qv-pill '+(d.qvEncerrada?'qv-pill-green':'qv-pill-neutral')+'">'+(d.qvEncerrada?'Encerrada':'Em acompanhamento')+'</span></div>'+
+      (o?'<div class="qv-result-summary"><div><small>Taxa de eclosão</small><strong>'+pct+'</strong></div><div><small>Ovos com resultado</small><b>'+counted(o)+' <small>de '+total+'</small></b></div></div>'+QVVisual.distribution(outcomeParts(o,total,!!d.qvEncerrada),{centerValue:String(total),centerLabel:'Ovos no lote'})+(counted(o)>total?'<p class="qv-data-note">A soma dos resultados excede o total neste registro. Confira as quantidades.</p>':'')+(o.nascimento||o.obito?'<div class="qv-result-dates">'+(o.nascimento?'<div><small>Nascimento</small><b>'+fmt(o.nascimento)+'</b></div>':'')+(o.obito?'<div><small>Último óbito</small><b>'+fmt(o.obito)+'</b></div>':'')+'</div>':'')+(o.notas?'<p class="qv-data-note">'+safe(o.notas)+'</p>':''):'<p class="qv-data-note">Nenhum resultado registrado. Quando nascerem, informe o resultado para atualizar o berçário.</p>')+
       '<div class="qv-outcome-actions"><button type="button" data-qv-result>'+(o?'Editar resultado':'Registrar resultado')+'</button><button type="button" class="qv-secondary" data-qv-close>'+(d.qvEncerrada?'Reabrir incubação':'Encerrar incubação')+'</button></div></div>';
   }
+  function showEditor(editor){if(typeof editor.showModal==='function'){if(!editor.open)editor.showModal()}else{editor.setAttribute('open','');editor.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+  function closeEditor(editor){if(typeof editor.close==='function'&&editor.open)editor.close();else editor.removeAttribute('open');editor.replaceChildren()}
   function editOutcome(el,row,db,reload,closing=false){
     const d=row.dados||{},old=d.qvResultado||{},total=amount(d),editor=el.querySelector('[data-qv-editor]');
     editor.innerHTML='<form class="qv-outcome-form"><h3>'+(closing?'Encerrar incubação':'Registrar resultado')+'</h3><p>'+total+' ovos no lote. Informe o resultado de cada grupo; aves que morreram após nascer não entram em sobreviventes. Os nascimentos entram automaticamente no berçário.</p><div class="qv-outcome-grid">'+outcomeFields.map(([k,label])=>'<label>'+label+'<input name="'+k+'" type="number" min="0" max="'+total+'" step="1" inputmode="numeric" required value="'+safe(old[k]??0)+'"></label>').join('')+'</div><p aria-live="polite"></p><label>Data do nascimento (opcional)<input name="nascimento" type="date" max="'+today()+'" value="'+safe(old.nascimento||'')+'"></label><label>Data do último óbito após nascimento (opcional)<input name="obito" type="date" max="'+today()+'" value="'+safe(old.obito||'')+'"></label><label>Observações<textarea name="notas" rows="3" placeholder="Detalhes da eclosão, perdas ou cuidados">'+safe(old.notas||'')+'</textarea></label><div class="qv-outcome-actions">'+(closing?'<button type="submit" value="close">Salvar e encerrar</button>':'<button type="submit" value="save">Salvar resultado</button>'+(!d.qvEncerrada?'<button type="submit" value="close" class="qv-secondary">Salvar e encerrar</button>':''))+'<button type="button" class="qv-secondary" data-cancel>Cancelar</button></div></form>';
     const form=editor.querySelector('form'),read=()=>{const data=Object.fromEntries(new FormData(form));for(const [key] of outcomeFields)data[key]=Number(data[key]||0);return data};
     function update(){const n=counted(read()),p=form.querySelector('[aria-live]');p.textContent=n>total?'Quantidade excede o total em '+(n-total)+' ovo(s).':n+' de '+total+' registrados · '+(total-n)+' sem resultado';p.style.color=n>total?'#a34130':'';}
     form.addEventListener('input',update);update();
-    form.querySelector('[data-cancel]').onclick=()=>editor.replaceChildren();
+    form.querySelector('[data-cancel]').onclick=()=>closeEditor(editor);
     form.onsubmit=async e=>{e.preventDefault();const o=read(),n=counted(o),close=closing||e.submitter?.value==='close'||!!d.qvEncerrada;
       if(!total||!outcomeFields.every(([k])=>Number.isSafeInteger(o[k])&&o[k]>=0)||n>total)return alert('Confira as quantidades: elas não podem ultrapassar os ovos do lote.');
       if(close&&n!==total)return alert('Para encerrar, registre os '+total+' ovos. Use Resultado desconhecido quando não souber o que aconteceu.');
@@ -143,16 +151,25 @@ const QVIncubacao=(()=>{
       const btns=form.querySelectorAll('button');btns.forEach(b=>b.disabled=true);
       try{const z=await db.rpc('qv_save_incubation_outcome',{p_id:row.id,p_expected:d.qvResultado??null,p_outcome:{...o,atualizado:today()},p_closed:close});if(z.error)throw z.error;reload()}catch(err){alert('Não foi possível salvar: '+err.message);btns.forEach(b=>b.disabled=false)}
     };
-    editor.scrollIntoView({behavior:'smooth',block:'nearest'});
+    showEditor(editor);
   }
   function card(row,compact=false){
     const d=row.dados||{},s=Q.schedule(row),now=today();
-    if(!s)return `<div class="qv-cal"><b>Calendário de ovoscopia</b><p>Edite o registro e informe a data de início da incubação e a duração.</p></div>`;
-    const passed=Math.max(0,Math.min(s.duration,Q.days(s.start,now)));
-    return `<div class="qv-cal" data-qv-cal="${safe(row.id)}"><h3>${compact?'Ovoscopias':safe(Q.title(row))}</h3><p>Início: <b>${fmt(s.start)}</b> · Dia ${passed} de ${s.duration}</p><progress max="${s.duration}" value="${passed}"></progress>
-    <details class="qv-stage-disclosure"><summary>Ovoscopias · ${s.events.filter(e=>e.done).length}/${s.events.length} registradas</summary>${s.events.map(e=>{let status=e.done?'Realizada em '+fmt(e.done.date):d.qvEncerrada?'Encerrada':e.day<now?'Pendente · data já passou':e.day===now?'Realizar hoje':e.day===Q.add(now,1)?'Amanhã':'Programada';return `<div class="qv-stage"><div><b>${e.label}</b><span>${fmt(e.day)} · ${e.offset}º dia</span><small class="${e.done?'qv-done':e.day<now?'qv-past':'qv-status'}">${status}</small>${e.done?`<small>${safe(e.done.result)}${e.done.notes?' · '+safe(e.done.notes):''}</small>${/^data:image\/jpeg;base64,/.test(e.done.photo||'')?`<img alt="Foto da ovoscopia" src="${safe(e.done.photo)}">`:''}`:''}</div><button type="button" data-qv-stage="${e.key}">${e.done?'Editar': 'Registrar'}</button></div>`}).join('')}</details>
-    <small>Eclosão prevista: ${fmt(s.hatch)}${d.Método==='Natural'||(row.modulo==='Ovos'&&!['Colocado na chocadeira','Chocadeira'].includes(d['Destino do ovo']))?'':' · Suspensão da rolagem: '+fmt(s.stop)}</small>
-    <p><button type="button" class="qv-secondary" data-qv-export>Calendário do celular</button></p>${outcomeCard(row)}<div data-qv-editor></div></div>`;
+    if(!s)return '<div class="qv-cal"><b>Calendário de ovoscopia</b><p>Edite o registro e informe a data de início da incubação e a duração.</p></div>';
+    const passed=Math.max(0,Math.min(s.duration,Q.days(s.start,now))),pct=Math.round(100*passed/s.duration);
+    const done=s.events.filter(e=>e.done).length,late=now>s.hatch&&!d.qvEncerrada;
+    const rolling=d.Método!=='Natural'&&(row.modulo!=='Ovos'||['Colocado na chocadeira','Chocadeira'].includes(d['Destino do ovo']));
+    const dates='<div class="qv-dates"><div><span>Início</span><b>'+fmt(s.start)+'</b></div>'+(rolling?'<div><span>Parar rolagem</span><b>'+fmt(s.stop)+'</b></div>':'')+'<div><span>Eclosão prevista</span><b>'+fmt(s.hatch)+'</b></div></div>';
+    const tiles=s.events.map((e,i)=>{
+      const status=e.done?'Realizada':d.qvEncerrada?'Encerrada':e.day<now?'Atrasada':e.day===now?'Hoje':e.day===Q.add(now,1)?'Amanhã':'Prevista';
+      const tone=e.done?'done':d.qvEncerrada?'closed':e.day<now?'late':e.day===now?'now':'pending';
+      const label=['1ª ovoscopia','2ª ovoscopia','Última'][i];
+      const desc=e.done?'Realizada em '+fmt(e.done.date)+' · '+String(e.done.result||'Resultado registrado'):status+' · '+fmt(e.day);
+      return '<button type="button" class="qv-ovoscopy-step '+tone+'" data-qv-stage="'+safe(e.key)+'" aria-label="'+safe(e.label+', dia '+e.offset+', '+desc+(e.done?', editar':', registrar'))+'"><div class="qv-step-icon" aria-hidden="true">'+(e.done?'✓':tone==='late'?'!':tone==='closed'?'–':i+1)+'</div><b>'+label+'</b><span>Dia '+e.offset+' · '+fmt(e.day).slice(0,5)+'</span><small class="qv-step-status">'+status+'</small><span class="qv-step-action">'+(e.done?'Ver registro':'Registrar')+' ›</span></button>';
+    }).join('');
+    const available=!d.qvEncerrada&&s.events.some(e=>!e.done&&e.day>=now);
+    return '<div class="qv-cal qv-cal-v2" data-qv-cal="'+safe(row.id)+'"><div class="qv-cal-title"><h3>'+(compact?'Acompanhamento':safe(Q.title(row)))+'</h3><span class="qv-pill '+(d.qvEncerrada?'qv-pill-green':late?'qv-pill-amber':'qv-pill-neutral')+'">'+(d.qvEncerrada?'Encerrada':late?'Prazo previsto passou':'Em andamento')+'</span></div><div class="qv-inc-progress"><div><small>Período previsto</small><strong>Dia '+passed+' <span>de '+s.duration+'</span></strong><small>'+pct+'% do tempo previsto</small></div><div class="qv-inc-ring" style="--p:'+pct+'%" role="img" aria-label="'+pct+' por cento do período previsto"><b>'+pct+'%</b></div>'+QVVisual.progress(passed,s.duration)+'</div>'+dates+'<div class="qv-chart-title"><h4>Ovoscopias</h4><span class="qv-pill qv-pill-neutral">'+done+'/'+s.events.length+' realizadas</span></div><div class="qv-ovoscopy-steps" aria-label="Etapas de ovoscopia">'+tiles+'</div>'+(available?'<button type="button" class="qv-secondary qv-export-new" data-qv-export>＋ &nbsp;Adicionar avisos ao calendário</button>':'')+
+    outcomeCard(row)+'<dialog class="qv-inc-editor" data-qv-editor></dialog></div>';
   }
   function exportEvents(row){
     const s=Q.schedule(row);if(!s||row.dados.qvEncerrada)return alert('Esta incubação está encerrada. Reabra para exportar avisos.');
@@ -174,21 +191,21 @@ const QVIncubacao=(()=>{
     container.querySelectorAll('[data-qv-cal]').forEach(el=>{
       const row=rows.find(x=>String(x.id)===el.dataset.qvCal);if(!row)return;
       const d=row.dados,s=Q.schedule(row);
-      el.querySelector('[data-qv-export]').onclick=()=>exportEvents(row);
+      const exportBtn=el.querySelector('[data-qv-export]');if(exportBtn)exportBtn.onclick=()=>exportEvents(row);QVVisual.bindDistribution(el);
       el.querySelector('[data-qv-result]').onclick=()=>editOutcome(el,row,db,reload); el.querySelector('[data-qv-close]').onclick=async e=>{if(!d.qvEncerrada){editOutcome(el,row,db,reload,true);return}if(!confirm('Reabrir esta incubação e retomar os avisos?'))return;e.target.disabled=true;try{const z=await db.from('registros').update({dados:{...d,qvEncerrada:false}}).eq('id',row.id);if(z.error)throw z.error;reload()}catch(err){alert(err.message);e.target.disabled=false}};
       el.querySelectorAll('[data-qv-stage]').forEach(b=>b.onclick=()=>{
         const event=s.events.find(x=>x.key===b.dataset.qvStage),old=event.done||{},editor=el.querySelector('[data-qv-editor]');
-        editor.innerHTML=`<form><h3>${safe(event.label)}</h3><label>Data realizada<input type="date" name="date" max="${today()}" required value="${safe(old.date||today())}"></label><label>Resultado<select name="result" required><option value="">Selecione</option>${results.map(r=>'<option '+(old.result===r?'selected':'')+'>'+r+'</option>').join('')}</select></label><label>Observações<textarea name="notes" rows="3" placeholder="Quantidade de ovos e resultado de cada um">${safe(old.notes)}</textarea></label><label>Foto (opcional)<input type="file" accept="image/*" name="photo"></label><button type="submit">Salvar ovoscopia</button><button type="button" data-cancel>Cancelar</button>${event.done?'<button type="button" data-undo>Marcar pendente</button>':''}</form>`;
+        editor.innerHTML=`<form><h3>${safe(event.label)}</h3><label>Data realizada<input type="date" name="date" max="${today()}" required value="${safe(old.date||today())}"></label><label>Resultado<select name="result" required><option value="">Selecione</option>${results.map(r=>'<option '+(old.result===r?'selected':'')+'>'+r+'</option>').join('')}</select></label><label>Observações<textarea name="notes" rows="3" placeholder="Quantidade de ovos e resultado de cada um">${safe(old.notes)}</textarea></label>${/^data:image\/jpeg;base64,/.test(old.photo||'')?`<img class="qv-ovoscopy-photo" src="${safe(old.photo)}" alt="Foto registrada na ovoscopia">`:''}<label>Foto (opcional)<input type="file" accept="image/*" name="photo"></label><button type="submit">Salvar ovoscopia</button><button type="button" data-cancel>Cancelar</button>${event.done?'<button type="button" data-undo>Marcar pendente</button>':''}</form>`;
         const form=editor.querySelector('form');
-        form.querySelector('[data-cancel]').onclick=()=>editor.replaceChildren();
+        form.querySelector('[data-cancel]').onclick=()=>closeEditor(editor);
         const save=async(checks)=>{const z=await db.from('registros').update({dados:{...d,qvOvoscopias:checks}}).eq('id',row.id);if(z.error)throw new Error(z.error.message);reload()};
         form.querySelector('[data-undo]')?.addEventListener('click',async()=>{if(!confirm('Restaurar o status pendente?'))return;try{const checks={...d.qvOvoscopias};delete checks[event.key];await save(checks)}catch(e){alert(e.message)}});
         form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('button[type=submit]');btn.disabled=true;try{const vals=Object.fromEntries(new FormData(form));vals.photo=vals.photo?.size?await photo(vals.photo):old.photo||'';await save({...d.qvOvoscopias,[event.key]:vals})}catch(e){alert('Não foi possível salvar: '+e.message);btn.disabled=false}};
-        editor.scrollIntoView({behavior:'smooth',block:'nearest'});
+        showEditor(editor);
       });
     });
   }
   function renderList(c,rows,db,reload){setup();const all=Q.sources(rows),active=all.filter(r=>!r.dados.qvEncerrada),closed=all.filter(r=>r.dados.qvEncerrada);const p=document.createElement('section');p.className='qv-cal-list';p.innerHTML='<h2>Incubação e ovoscopia</h2>'+active.map(r=>card(r)).join('')+(!active.length?'<p>Nenhuma incubação em andamento.</p>':'')+(closed.length?'<details class="qv-closed-history"><summary>Incubações encerradas ('+closed.length+')</summary>'+closed.map(r=>card(r)).join('')+'</details>':'');c.prepend(p);bind(p,rows,db,reload);renderOverview(c,rows);}
-  return {prepare,clean,card,bind,renderList,renderOverview,overviewStats,fmt};
+  return {prepare,clean,card,bind,renderList,renderOverview,overviewStats,outcomeParts,fmt};
 })();
 
