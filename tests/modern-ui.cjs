@@ -14,4 +14,9 @@ for(const s of ['Animais ativos','Filhotes no berçário','<strong>5</strong>','
 const html=fs.readFileSync(path.join(root,'v4.html'),'utf8');
 for(const m of ['Ovos','Aves','Manejo diário','Incubação','Mortalidade','Berçário','Financeiro','Gestão'])assert.ok(html.includes(m),m);
 for(const file of ['index.html','v2.html','v3.html'])assert.ok(fs.readFileSync(path.join(root,file),'utf8').includes("location.replace('./v4.html'+location.search+location.hash)"));
+const css=fs.readFileSync(path.join(root,'modern.css'),'utf8');
+assert.ok(!html.includes('.bottom button span{display:block;font-size:25px'));
+assert.ok(html.includes('.bottom:not(.modern-nav) button span'));
+assert.ok(css.includes('button .nav-label{font-size:11px;line-height:14px'));
+assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))'));
 console.log('PASS: rotas, atalhos, links antigos, indicadores, módulos e navegação.');

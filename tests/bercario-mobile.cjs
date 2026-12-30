@@ -18,6 +18,18 @@ const path=require('node:path');
  await new Promise(r=>setTimeout(r,400));
  await page.goto('http://127.0.0.1:8765/v4.html#bercario');
  await page.getByRole('heading',{name:'Berçário',exact:true}).waitFor();
+ // Exercise the actual app CSS (including legacy inline CSS), not just the preview.
+ for(const width of [320,375,390,430]){
+  await page.setViewportSize({width,height:844});
+  const nav=await page.locator('.modern-nav .nav-items button:not(.nav-extra)').evaluateAll(buttons=>buttons.map(b=>{
+   const l=b.querySelector('.nav-label'),a=b.getBoundingClientRect(),r=l.getBoundingClientRect();
+   return {name:l.textContent,font:parseFloat(getComputedStyle(l).fontSize),fits:r.left>=a.left-.5&&r.right<=a.right+.5&&l.scrollWidth<=l.clientWidth+1,buttonWidth:a.width,buttonHeight:a.height}
+  }));
+  assert.equal(nav.length,5);for(const item of nav){assert.ok(item.fits, width+'px: '+JSON.stringify(item));assert.ok(item.font<=11);assert.ok(item.buttonWidth>=44&&item.buttonHeight>=44)}
+ }
+ await page.setViewportSize({width:390,height:844});
+ console.log('PASS: actual app navigation, all five labels fit at 320/375/390/430px.');
+
  const metrics=()=>page.locator('.ber-metric strong').allTextContents();
  assert.deepEqual(await metrics(),['1','2','0','1']);
  await page.getByRole('button',{name:'Registrar filhotes comprados'}).click();

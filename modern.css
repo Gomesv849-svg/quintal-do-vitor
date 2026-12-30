@@ -45,3 +45,14 @@ body.qv-modern{background:var(--q-bg);color:var(--q-ink);font:15px/1.45 system-u
 @media(min-width:1100px){.qv-modern main#app{padding-left:266px;padding-right:38px}.qv-modern .bottom.modern-nav{width:235px}.qv-modern .modern-management .management{grid-template-columns:repeat(3,minmax(0,1fr))}.qv-modern .animalgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.qv-modern *{transition:none!important;scroll-behavior:auto!important}}
 .login-mark{display:grid;place-items:center;width:64px;height:64px;background:#e8f0e4;border-radius:20px;margin:0 0 19px}.login-mark img{width:43px;height:43px}.qv-modern .login-card h2{font-size:27px;letter-spacing:-.8px;margin:0 0 25px}.qv-modern .login-card label{display:block;margin:0 0 5px}
+
+/* The legacy bottom-bar span used 25px; keep modern labels independent of it. */
+.qv-modern .modern-nav .nav-items button .nav-label{display:block;font-size:inherit;line-height:1.2;white-space:nowrap;max-width:100%;min-width:0}
+@media(max-width:759px){
+ .qv-modern .bottom.modern-nav{-webkit-text-size-adjust:100%;text-size-adjust:100%;padding-left:4px;padding-right:4px}
+ .qv-modern .modern-nav .nav-items{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+ .qv-modern .modern-nav .nav-items button{min-height:56px;min-width:0;width:100%;padding:5px 0;gap:3px;font-size:11px}
+ .qv-modern .modern-nav .nav-items button .nav-label{font-size:11px;line-height:14px;letter-spacing:-.2px;text-align:center}
+ .qv-modern .modern-nav .nav-items button.nav-extra{display:none}
+}
+@media(max-width:360px){.qv-modern .modern-nav .nav-items button .nav-label{font-size:10px;letter-spacing:-.25px}}
