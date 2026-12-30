@@ -6,7 +6,7 @@
 for(const width of [320,375,390,430]){
  const section=document.createElement('section'),status=document.createElement('p'),frame=document.createElement('iframe');
  status.textContent=width+' px — verificando';frame.title='Prévia '+width+' pixels';frame.width=width;section.append(status,frame);document.querySelector('#frames').append(section);
- await new Promise(resolve=>{frame.onload=resolve;frame.src='preview-acabamento.html?visual=1'});
+ await new Promise(resolve=>{frame.onload=resolve;frame.src='preview-acabamento.html?visual=2'});
  const doc=frame.contentDocument;
  const win=frame.contentWindow,items=[...doc.querySelectorAll('.modern-nav .nav-items button:not(.nav-extra)')];
  const okay=items.length===5&&items.every(b=>{const l=b.querySelector('.nav-label'),a=b.getBoundingClientRect(),r=l.getBoundingClientRect();return parseFloat(win.getComputedStyle(l).fontSize)<=11&&r.left>=a.left-.5&&r.right<=a.right+.5&&l.scrollWidth<=l.clientWidth+1&&a.width>=44&&a.height>=44;});
