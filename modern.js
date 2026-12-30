@@ -48,7 +48,7 @@ const navExtra=['Manejo diário','Ovos','Alimentação','Vacinação','Financeir
 const all=[...new Set([...navPrimary,...sections.flatMap(s=>s[1])])];
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function route(hash){let h=String(hash||'').replace(/^#/,'');try{h=decodeURIComponent(h)}catch{return 'Painel'};if(h==='chocadeira')return 'Ovos';if(!h)return 'Painel';return all.find(m=>slug(m)===h)||'Painel'}
+function route(hash){let h=String(hash||'').replace(/^#/,'');try{h=decodeURIComponent(h)}catch{return 'Painel'};if(h==='chocadeira')return 'Ovos';if(/^animal-[0-9a-f-]{36}$/i.test(h))return 'Aves';if(!h)return 'Painel';return all.find(m=>slug(m)===h)||'Painel'}
 function sync(m){const h=m==='Painel'?'':('#'+slug(m));if(location.hash!==h)history.replaceState(null,'',location.pathname+location.search+h)}
 function icon(m){return '<span class="modern-icon" aria-hidden="true">'+svg(icons[m]||m)+'</span>'}
 function navButton(m,active,extra=false,mobileActive=false){return '<button type="button" class="'+(active?'active ':'')+(mobileActive?'mobile-active ':'')+(extra?'nav-extra':'')+'" data-mod="'+e(m)+'" '+(active?'aria-current="page"':'')+'>'+icon(m)+'<span class="nav-label">'+e(labels[m]||m)+'</span></button>'}

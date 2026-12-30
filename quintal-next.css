@@ -64,3 +64,5 @@
 [data-theme=dark] .qv-modern .next-heading button,[data-theme=dark] .qv-modern .next-settings,[data-theme=dark] .qv-modern .next-icon-btn{color:var(--q-green)!important}
 @media(min-width:760px){.next-home{max-width:740px;margin:auto}.qv-modern .next-day{min-height:180px;padding:22px 25px}.next-day-head strong{font-size:25px}.next-day-actions{max-width:440px}.next-dialog{inset:0;margin:auto;width:min(450px,90vw);border-radius:23px;padding:23px}}
 @media(max-width:360px){.qv-modern .next-greeting h2{font-size:29px}.next-day-head strong{font-size:20px}.qv-modern .next-day{padding:15px}.qv-modern .next-heading h3{font-size:16px}.next-heading button{font-size:11px}}
+
+.next-qr{display:grid;place-items:center;background:#fff;border-radius:15px;padding:12px;margin:12px 0}.next-qr canvas{max-width:100%;height:auto}.next-offline button{display:block;margin:7px 0 0;min-height:38px;font-size:12px}.next-dialog #copyAnimalLink{width:100%;margin:0}

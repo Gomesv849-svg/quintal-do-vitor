@@ -1,5 +1,5 @@
-const SHELL='quintal-shell-v6';
-const ASSETS=['./v4.html','./index.html','./quintal-icon.svg','./manifest.webmanifest','./ovos.css?v=1','./ovos.js?v=2','./calendario-incubacao.js?v=1','./incubacao-ui.js?v=7','./bercario.css?v=1','./bercario.js?v=3','./push-ui.js?v=3','./modern.css?v=4','./modern.js?v=4','./insights.css?v=1','./insights.js?v=2','./quintal-next.js?v=1','./quintal-next.css?v=1','./assets/quintal-hero.jpg'];
+const SHELL='quintal-shell-v6b';
+const ASSETS=['./v4.html','./index.html','./quintal-icon.svg','./manifest.webmanifest','./ovos.css?v=1','./ovos.js?v=2','./calendario-incubacao.js?v=1','./incubacao-ui.js?v=7','./bercario.css?v=1','./bercario.js?v=3','./push-ui.js?v=3','./modern.css?v=4','./modern.js?v=5','./insights.css?v=1','./insights.js?v=2','./quintal-next.js?v=2','./quintal-next.css?v=2','./assets/quintal-hero.jpg','./vendor/qrcode.js?v=1'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(SHELL);await Promise.allSettled(ASSETS.map(p=>cache.add(p)));try{const req=new Request('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',{mode:'no-cors'});await cache.put(req,await fetch(req))}catch{}await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('quintal-shell-')&&k!==SHELL)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{
