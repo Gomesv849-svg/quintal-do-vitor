@@ -1,0 +1,17 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verificação do menu móvel</title>
+<style>body{font:14px system-ui;background:#f4f6f2;color:#243a2d;padding:16px;margin:0}h1{font-size:20px}#frames{display:flex;flex-wrap:wrap;gap:16px}section{max-width:100%}iframe{height:700px;max-width:100%;border:1px solid #c5d4c8;border-radius:18px}p{font-weight:600}.pass{color:#236b3d}.fail{color:#a92d29}</style>
+<h1>Verificação da navegação móvel</h1><p id="result">Verificando…</p><div id="frames"></div>
+<script>
+(async()=>{const results=[];
+for(const width of [320,375,390,430]){
+ const section=document.createElement('section'),status=document.createElement('p'),frame=document.createElement('iframe');
+ status.textContent=width+' px — verificando';frame.title='Prévia '+width+' pixels';frame.width=width;section.append(status,frame);document.querySelector('#frames').append(section);
+ await new Promise(resolve=>{frame.onload=resolve;frame.src='preview-acabamento.html?visual=1'});
+ const doc=frame.contentDocument;
+ const win=frame.contentWindow,items=[...doc.querySelectorAll('.modern-nav .nav-items button:not(.nav-extra)')];
+ const okay=items.length===5&&items.every(b=>{const l=b.querySelector('.nav-label'),a=b.getBoundingClientRect(),r=l.getBoundingClientRect();return parseFloat(win.getComputedStyle(l).fontSize)<=11&&r.left>=a.left-.5&&r.right<=a.right+.5&&l.scrollWidth<=l.clientWidth+1&&a.width>=44&&a.height>=44;});
+ const noOverflow=doc.documentElement.scrollWidth<=width+1;results.push(okay&&noOverflow);status.textContent=width+' px — '+(okay&&noOverflow?'5 nomes cabem sem sobreposição':'Falha de encaixe');status.className=okay?'pass':'fail';
+}
+document.querySelector('#result').textContent=results.every(Boolean)?'PASS: quatro larguras verificadas, sem sobreposição.':'Falha em uma ou mais larguras.';
+})().catch(e=>document.querySelector('#result').textContent='Erro: '+e.message);
+</script></html>
